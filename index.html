@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>XENOTECH MONITOR — HADAL DIVISION CLASSIFIED TERMINAL</title>
+  <meta name="description" content="Classified document management system for Hadal Division. Access restricted to authorized personnel only." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=VT323&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ═══════════════════════════════════════════ -->
+  <!--          OUTER FRAME — THE MACHINE SHELL    -->
+  <!-- ═══════════════════════════════════════════ -->
+  <div class="machine-body" id="machinebody">
+
+    <!-- TOP PANEL -->
+    <div class="top-panel">
+      <div class="brand-plate">
+        <span class="brand-logo">XENOTECH</span>
+        <span class="brand-model">MDL-7 HADAL MONITOR</span>
+        <span class="brand-serial">SN: HD-∅∅∅7-▓▓▓▓</span>
+      </div>
+      <div class="top-indicators">
+        <div class="led-group">
+          <div class="led led--power" id="ledpower"></div>
+          <span class="led-label">PWR</span>
+        </div>
+        <div class="led-group">
+          <div class="led led--data" id="leddata"></div>
+          <span class="led-label">DATA</span>
+        </div>
+        <div class="led-group">
+          <div class="led led--alert" id="ledalert"></div>
+          <span class="led-label">ALERT</span>
+        </div>
+        <div class="led-group">
+          <div class="led led--scan" id="ledscan"></div>
+          <span class="led-label">SCAN</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- MAIN MONITOR AREA -->
+    <div class="monitor-wrapper">
+
+      <!-- LEFT SIDE PANEL -->
+      <div class="side-panel side-panel--left">
+        <div class="secondary-display" id="signalDisplay">
+          <div class="sec-display-label">SIGNAL</div>
+          <div class="sec-display-value" id="signalval">██.█</div>
+          <div class="sec-display-unit">MHz</div>
+          <div class="sec-display-bar">
+            <div class="sec-bar-fill" id="signalbar" style="width:72%"></div>
+          </div>
+        </div>
+        <div class="secondary-display" id="radDisplay">
+          <div class="sec-display-label">RADIATION</div>
+          <div class="sec-display-value" id="radval">0.██</div>
+          <div class="sec-display-unit">μSv/h</div>
+          <div class="sec-bar-fill-danger" id="radbar" style="width:34%"></div>
+        </div>
+        <div class="secondary-display">
+          <div class="sec-display-label">DEPTH</div>
+          <div class="sec-display-value" id="depthval">██,███</div>
+          <div class="sec-display-unit">FATHOMS</div>
+        </div>
+        <div class="vent-strip"></div>
+        <div class="vent-strip"></div>
+        <div class="vent-strip"></div>
+        <div class="side-screw top-screw"></div>
+        <div class="side-screw bot-screw"></div>
+      </div>
+
+      <!-- CRT SCREEN CONTAINER -->
+      <div class="crt-bezel" id="crtbezel">
+        <div class="crt-screen" id="crtscreen">
+
+          <!-- CRT OVERLAYS -->
+          <div class="crt-scanlines" aria-hidden="true"></div>
+          <div class="crt-glow" aria-hidden="true"></div>
+          <div class="crt-flicker" id="crtflicker" aria-hidden="true"></div>
+
+          <!-- ALIEN SCRIPT TICKER (TOP) -->
+          <div class="alien-ticker alien-ticker--top" aria-hidden="true">
+            <div class="alien-scroll" id="alientop"></div>
+          </div>
+
+          <!-- OS CONTENT (power-cycled) -->
+          <div class="os-content" id="oscontent">
+
+            <!-- OS HEADER BAR -->
+            <div class="os-header">
+              <div class="os-logo">
+                <span class="os-logo-icon">⬡</span>
+                <span class="os-logo-text">XENOTECH OS</span>
+                <span class="os-version">v9.██.0</span>
+              </div>
+              <div class="os-status">
+                <span class="status-pill status-pill--green" id="clearance-badge">CLEARANCE: ████</span>
+                <span class="status-pill status-pill--cyan">HADAL DIV.</span>
+                <span class="clock" id="osClock">--:--:--</span>
+              </div>
+            </div>
+
+            <!-- MAIN WORKSPACE -->
+            <div class="os-workspace" id="osworkspace">
+
+              <!-- DOCUMENT GRID -->
+              <div class="doc-grid-panel" id="docgridpanel">
+                <div class="panel-title">
+                  <span class="panel-icon">◈</span>
+                  CLASSIFIED ARCHIVE — SELECT FILE
+                  <span class="panel-count" id="doccount">7 RECORDS</span>
+                </div>
+                <div class="doc-grid" id="docgrid">
+                  <!-- Injected by JS -->
+                </div>
+              </div>
+
+              <!-- DOCUMENT VIEWER -->
+              <div class="doc-viewer-panel" id="docviewerpanel">
+                <div class="panel-title">
+                  <span class="panel-icon">⬡</span>
+                  DOCUMENT VIEWER
+                  <span class="viewer-state" id="viewerstate">— STANDBY —</span>
+                </div>
+                <div class="doc-film" id="docfilm">
+                  <div class="doc-film-idle" id="docfilmidle">
+                    <div class="idle-icon">▣</div>
+                    <div class="idle-text">AWAITING FILE SELECTION</div>
+                    <div class="idle-sub">INSERT DOCUMENT INTO READER SLOT Ⅱ</div>
+                  </div>
+                  <div class="doc-film-content" id="docfilmcontent" style="display:none"></div>
+                </div>
+              </div>
+
+            </div><!-- /os-workspace -->
+
+          </div><!-- /os-content -->
+
+          <!-- AI ASSISTANT CONSOLE -->
+          <div class="ai-console" id="aiconsole" style="display:none">
+            <div class="ai-console-header">
+              <span class="ai-console-dot"></span>
+              <span class="ai-console-title">HADAL A.I. — ADVISORY UNIT ∅∅1</span>
+              <span class="ai-console-status" id="aistatusdot">● ONLINE</span>
+            </div>
+            <div class="ai-console-body" id="aiconsolebody"></div>
+          </div>
+
+          <!-- POWER-CYCLE OVERLAY -->
+          <div class="power-cycle-overlay" id="powercycleoverlay">
+            <div class="power-cycle-line" id="powercycleline"></div>
+          </div>
+
+          <!-- ALIEN SCRIPT TICKER (BOTTOM) -->
+          <div class="alien-ticker alien-ticker--bottom" aria-hidden="true">
+            <div class="alien-scroll" id="alienbot"></div>
+          </div>
+
+        </div><!-- /crt-screen -->
+      </div><!-- /crt-bezel -->
+
+      <!-- RIGHT SIDE PANEL -->
+      <div class="side-panel side-panel--right">
+        <div class="btn-group">
+          <button class="analog-btn" id="btnpower" title="Power">
+            <span class="btn-symbol">⏻</span>
+            <span class="btn-label">POWER</span>
+          </button>
+          <button class="analog-btn" id="btneject" title="Eject">
+            <span class="btn-symbol">⏏</span>
+            <span class="btn-label">EJECT</span>
+          </button>
+          <button class="analog-btn analog-btn--mode" id="btnmode" title="Mode">
+            <span class="btn-symbol">⬡</span>
+            <span class="btn-label">MODE</span>
+          </button>
+          <button class="analog-btn analog-btn--ai" id="btnai" title="AI Assistant">
+            <span class="btn-symbol">◉</span>
+            <span class="btn-label">A.I.</span>
+          </button>
+        </div>
+        <div class="dial-knob" id="dialknob" title="Signal Tuner">
+          <div class="dial-marker"></div>
+        </div>
+        <div class="side-screw top-screw"></div>
+        <div class="side-screw bot-screw"></div>
+      </div>
+
+    </div><!-- /monitor-wrapper -->
+
+    <!-- BOTTOM PANEL -->
+    <div class="bottom-panel">
+      <div class="port-row">
+        <div class="port port--usb"></div>
+        <div class="port port--hdmi"></div>
+        <div class="port port--aux"></div>
+      </div>
+      <div class="bottom-text">HADAL DIVISION © ████  |  PROPERTY OF [REDACTED]  |  UNAUTHORIZED ACCESS WILL BE PROSECUTED</div>
+    </div>
+
+  </div><!-- /machine-body -->
+
+  <!-- ══════════════════════════════ -->
+  <!--    SCORE TRACKER HUD                     -->
+  <!-- ══════════════════════════════ -->
+  <div class="score-hud" id="scorehud">
+    <div class="score-row" title="Evil">
+      <span class="score-label score-evil">♦ EVIL</span>
+      <div class="score-pips" id="pipevil"></div>
+    </div>
+    <div class="score-row" title="Hope">
+      <span class="score-label score-hope">♥ HOPE</span>
+      <div class="score-pips" id="piphope"></div>
+    </div>
+    <div class="score-row" title="Lay">
+      <span class="score-label score-lay">○ LAY</span>
+      <div class="score-pips" id="piplay"></div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════ -->
+  <!--    HIDDEN TOGGLE BUTTON                   -->
+  <!-- ══════════════════════════════ -->
+  <button class="hidden-toggle" id="hiddentoggle" title="...">●</button>
+
+  <!-- ══════════════════════════════ -->
+  <!--    CURIOUSLIGHT OVERLAY                   -->
+  <!-- ══════════════════════════════ -->
+  <div class="cl-overlay" id="cloverlay" style="display:none">
+
+    <!-- Background particle veil -->
+    <div class="cl-veil" aria-hidden="true"></div>
+
+    <!-- Entity image -->
+    <div class="cl-entity" id="clentity">
+      <img src="CuriousLight.png" alt="CuriousLight" class="cl-img" id="climg" />
+      <div class="cl-name">CuriousLight</div>
+    </div>
+
+    <!-- Dialogue box -->
+    <div class="cl-dialogue" id="cldialogue">
+      <div class="cl-text" id="cltext"></div>
+      <div class="cl-choices" id="clchoices"></div>
+    </div>
+
+    <!-- Result reveal -->
+    <div class="cl-result" id="clresult" style="display:none">
+      <div class="cl-result-label">YOU ARE...</div>
+      <div class="cl-result-title" id="clresulttitle"></div>
+    </div>
+
+  </div><!-- /cl-overlay -->
+
+  <script src="script.js"></script>
+</body>
+</html>

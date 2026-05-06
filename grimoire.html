@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>The Grimoire of Sins</title>
+  <link href="https://fonts.googleapis.com/css2?family=UnifrakturMaguntia&family=Cinzel:wght@400;700;900&family=Crimson+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --gold:    #c9a84c;
+      --gold-dim:#7a6128;
+      --cream:   #f0e8d0;
+      --parchment:#e8ddb8;
+      --dark:    #1a1208;
+      --ink:     #2a1f0a;
+      --pride-gold: #d4a017;
+      --sloth-gray: #8899aa;
+      --lust-pink: #d45079;
+      --wrath-red: #d9381e;
+      --envy-green: #5b7c3d;
+      --glut-brown: #8b5a2b;
+      --greed-green: #2e4b31;
+    }
+
+    *,*::before,*::after { box-sizing: border-box; margin:0; padding:0; }
+
+    html,body {
+      width:100%; min-height:100vh;
+      background: #0a0806;
+      font-family: 'Crimson Text', serif;
+      overflow-x: hidden;
+    }
+
+    /* ── BOOK THROW INTRO ── */
+    #bookThrowScreen {
+      position: fixed; inset:0; z-index:999;
+      background:#000;
+      display:flex; align-items:center; justify-content:center;
+      animation: throwFadeOut 0.6s ease-in 1.8s forwards;
+    }
+    .throw-book-icon {
+      font-size:5rem;
+      animation: throwSpin 1.8s cubic-bezier(0.2,0,0.8,1) forwards;
+      filter: drop-shadow(0 0 30px rgba(200,160,0,0.8));
+    }
+    @keyframes throwSpin {
+      0%   { transform: translateY(-200px) rotate(-180deg) scale(0.3); opacity:0; }
+      60%  { transform: translateY(20px)   rotate(10deg)  scale(1.1); opacity:1; }
+      80%  { transform: translateY(-8px)   rotate(-3deg)  scale(0.98); }
+      100% { transform: translateY(0)      rotate(0deg)   scale(1); opacity:1; }
+    }
+    @keyframes throwFadeOut {
+      to { opacity:0; pointer-events:none; }
+    }
+
+    /* ── AMBIENT BACKGROUND ── */
+    #ambientBg {
+      position: fixed; inset:0; z-index:0;
+      transition: background 1.5s ease;
+      background: radial-gradient(ellipse at 50% 30%, #2a1f0a 0%, #0a0806 70%);
+    }
+
+    /* ── BOOK WRAPPER ── */
+    .grimoire-wrap {
+      position: relative; z-index:1;
+      min-height:100vh; width: 100vw;
+      overflow: hidden;
+      perspective: 2000px;
+    }
+
+    /* ── PAGE BASE ── */
+    .book-page {
+      position: absolute; left: 50%; top: 50%;
+      transform-style: preserve-3d;
+      opacity: 0; pointer-events: none;
+      transition: transform 0.8s cubic-bezier(0.645, 0.045, 0.355, 1), opacity 0.6s ease;
+      width: 90vw; height: 85vh;
+    }
+    
+    .book-page.hidden-prev {
+      transform: translate(-120%, -50%) scale(0.8) rotateY(-30deg);
+    }
+
+    .book-page.active-page {
+      transform: translate(-50%, -50%) scale(1) rotateY(0deg);
+      opacity: 1; pointer-events: all;
+    }
+    
+    .book-page.hidden-next {
+      transform: translate(20%, -50%) scale(0.8) rotateY(30deg);
+    }
+
+    /* ── NAVIGATION ZONES ── */
+    .nav-zone {
+      position: fixed; top: 0; bottom: 0; z-index: 50;
+      width: 15vw; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      color: rgba(200,160,0,0); font-size: 4rem; transition: color 0.3s;
+      user-select: none;
+    }
+    .nav-zone:hover { color: rgba(200,160,0,0.5); }
+    .nav-left { left: 0; }
+    .nav-right { right: 0; }
+
+    /* ── COVER ── */
+    .grimoire-cover {
+      background: linear-gradient(160deg, #1c1508 0%, #0e0c04 100%);
+      border: 2px solid var(--gold-dim);
+      border-radius: 6px 20px 20px 6px;
+      box-shadow:
+        -6px 0 0 #000,
+        -8px 0 12px rgba(0,0,0,0.8),
+        0 20px 60px rgba(0,0,0,0.9),
+        inset 0 0 40px rgba(0,0,0,0.6);
+      padding: 60px 50px;
+      text-align:center;
+      position:relative; overflow:hidden;
+    }
+    .grimoire-cover::before {
+      content:'';
+      position:absolute; inset:12px;
+      border:1px solid rgba(200,160,0,0.2);
+      border-radius:4px 16px 16px 4px;
+      pointer-events:none;
+    }
+    .cover-ornament { font-size:2.5rem; color:var(--gold); margin-bottom:20px; opacity:0.7; }
+    .cover-title {
+      font-family:'UnifrakturMaguntia', cursive;
+      font-size: clamp(2rem, 5vw, 3.2rem);
+      color: var(--gold);
+      text-shadow: 0 0 20px rgba(200,160,0,0.5), 0 2px 4px rgba(0,0,0,0.8);
+      line-height:1.2; margin-bottom:16px;
+    }
+    .cover-sub {
+      font-family:'Cinzel', serif;
+      font-size:0.75rem;
+      color: rgba(200,160,0,0.5);
+      letter-spacing:0.4em;
+      margin-bottom:30px;
+    }
+    .cover-divider {
+      width:80%; height:1px; margin:0 auto 30px;
+      background: linear-gradient(90deg, transparent, var(--gold-dim), transparent);
+    }
+    .cover-seal {
+      font-size:3rem; opacity:0.3;
+      color:var(--gold);
+      display:block; margin-bottom:20px;
+    }
+    .cover-note {
+      font-style:italic;
+      color:rgba(200,160,0,0.35);
+      font-size:0.9rem;
+      letter-spacing:0.05em;
+    }
+
+    /* ── TABLE OF CONTENTS ── */
+    .toc-section {
+      background: linear-gradient(170deg,#1a1408 0%,#110f06 100%);
+      border: 1px solid rgba(200,160,0,0.2);
+      border-radius:4px; padding:40px 50px;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.7);
+    }
+    .toc-heading {
+      font-family:'Cinzel',serif;
+      font-size:0.7rem; letter-spacing:0.4em;
+      color:rgba(200,160,0,0.5);
+      text-align:center; margin-bottom:24px;
+    }
+    .toc-list { list-style:none; display:flex; flex-direction:column; gap:10px; }
+    .toc-item {
+      display:flex; align-items:baseline; gap:10px;
+      font-family:'Cinzel',serif; font-size:0.95rem;
+      padding:8px 12px; border-radius:3px;
+      cursor:pointer;
+      transition: background 0.2s, color 0.2s;
+      border-left:2px solid transparent;
+    }
+    .toc-item:hover { background:rgba(200,160,0,0.06); border-left-color:var(--gold-dim); }
+    .toc-num  { color:var(--gold-dim); font-size:0.7rem; min-width:24px; }
+    .toc-name { color:var(--cream); }
+    .toc-dots { flex:1; border-bottom:1px dotted rgba(200,160,0,0.2); margin-bottom:3px; }
+    .toc-tag  { font-size:0.65rem; letter-spacing:0.1em; opacity:0.5; }
+    .toc-tag.pride { color:var(--pride-gold); }
+    .toc-tag.sloth { color:var(--sloth-gray); }
+    .toc-tag.lust { color:var(--lust-pink); }
+    .toc-tag.wrath { color:var(--wrath-red); }
+    .toc-tag.envy { color:var(--envy-green); }
+    .toc-tag.gluttony { color:var(--glut-brown); }
+    .toc-tag.greed { color:var(--greed-green); }
+    .toc-tag.blank { color:#444; }
+    .toc-item.active-sin { background:rgba(200,160,0,0.08); border-left-color:var(--gold); }
+
+    /* ── SIN PAGE ── */
+    .sin-page {
+      border-radius:4px;
+      overflow:hidden;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.8);
+    }
+
+    /* sin header band */
+    .sin-header {
+      padding:18px 40px;
+      display:flex; align-items:center; gap:16px;
+      border-bottom:1px solid rgba(0,0,0,0.4);
+    }
+    .sin-roman { font-family:'Cinzel',serif; font-size:1rem; opacity:0.6; }
+    .sin-title-text { font-family:'Cinzel',serif; font-size:1.4rem; letter-spacing:0.15em; }
+    .sin-keyword { font-size:0.6rem; font-family:monospace; letter-spacing:0.3em; opacity:0.5; margin-left:auto; }
+
+    /* sin body = two columns */
+    .sin-body {
+      display:grid; grid-template-columns:1fr 1fr;
+      min-height:340px;
+    }
+
+    /* LEFT: image panel */
+    .sin-img-panel {
+      display:flex; flex-direction:column;
+      align-items:center; justify-content:center;
+      padding:30px 20px;
+      border-right:1px solid rgba(0,0,0,0.3);
+      position:relative; overflow:hidden;
+    }
+    .sin-entity-img {
+      width:180px; height:180px;
+      object-fit:contain;
+      position:relative; z-index:1;
+    }
+    .sin-entity-name {
+      font-family:'Cinzel',serif;
+      font-size:0.65rem; letter-spacing:0.2em;
+      margin-top:14px; opacity:0.5;
+      position:relative; z-index:1;
+    }
+
+    /* RIGHT: text panel */
+    .sin-text-panel {
+      padding:30px 28px;
+      display:flex; flex-direction:column; gap:16px;
+      background: rgba(0,0,0,0.15);
+    }
+    .sin-quote {
+      font-style:italic;
+      font-size:0.95rem;
+      line-height:1.7;
+      opacity:0.85;
+      border-left:2px solid;
+      padding-left:14px;
+    }
+    .sin-divider { height:1px; background:rgba(255,255,255,0.06); }
+    .sin-body-text {
+      font-size:0.88rem;
+      line-height:1.8;
+      opacity:0.7;
+      font-style:italic;
+    }
+    .sin-scripture {
+      font-family:'Cinzel',serif;
+      font-size:0.65rem; letter-spacing:0.1em;
+      opacity:0.4; text-align:right;
+    }
+
+    /* ── PRIDE THEME ── */
+    .pride .sin-header { background: linear-gradient(90deg,#1a1408,#2a1f06); color:var(--pride-gold); }
+    .pride .sin-img-panel { background: linear-gradient(135deg,#1c1a08 0%,#1a1408 100%); }
+    .pride .sin-text-panel { color:var(--cream); }
+    .pride .sin-quote { border-color:var(--pride-gold); color:var(--pride-gold); }
+    .pride .sin-entity-name { color:var(--pride-gold); }
+
+    /* Pride interactive: gold dust overlay */
+    .pride .sin-img-panel::before {
+      content:'';
+      position:absolute; inset:0;
+      background: radial-gradient(ellipse at 50% 50%, rgba(212,160,23,0.25) 0%, transparent 70%);
+      animation: pridePulse 3s ease-in-out infinite;
+      pointer-events:none;
+    }
+    @keyframes pridePulse {
+      0%,100%{opacity:0.5} 50%{opacity:1}
+    }
+    .pride .sin-entity-img {
+      filter: drop-shadow(0 0 20px rgba(212,160,23,0.8)) drop-shadow(0 0 40px rgba(180,120,0,0.4));
+      animation: prideFloat 4s ease-in-out infinite;
+    }
+    @keyframes prideFloat {
+      0%,100%{transform:translateY(0) rotate(-1deg)}
+      50%{transform:translateY(-10px) rotate(1deg)}
+    }
+
+    /* Pride gold dust canvas */
+    #prideCanvas {
+      position:absolute; inset:0; z-index:2;
+      pointer-events:none; opacity:0.6;
+    }
+
+    /* ── SLOTH THEME ── */
+    .sloth .sin-header { background: linear-gradient(90deg,#0e1018,#0c0e14); color:var(--sloth-gray); }
+    .sloth .sin-img-panel { background: linear-gradient(135deg,#0c0e14 0%,#0a0c12 100%); }
+    .sloth .sin-text-panel { color:#b8c4cc; }
+    .sloth .sin-quote { border-color:var(--sloth-gray); color:#8899aa; }
+    .sloth .sin-entity-name { color:var(--sloth-gray); }
+    .sloth .sin-entity-img {
+      filter: drop-shadow(0 0 15px rgba(100,120,150,0.5)) grayscale(0.3);
+      animation: slothDrift 8s ease-in-out infinite;
+    }
+    @keyframes slothDrift {
+      0%,100%{transform:translateY(0) scale(1)}
+      30%{transform:translateY(-6px) scale(1.02)}
+      70%{transform:translateY(4px) scale(0.98)}
+    }
+
+    /* Sloth blur overlay */
+    #slothBlur {
+      position:absolute; inset:0; z-index:3;
+      backdrop-filter:blur(0px);
+      transition:backdrop-filter 1.5s ease, background 1.5s ease;
+      pointer-events:none;
+      background:rgba(10,12,18,0);
+    }
+    .sloth-sleeping #slothBlur {
+      backdrop-filter:blur(6px);
+      background:rgba(10,12,18,0.5);
+    }
+    #slothWakeBtn {
+      display:none;
+      position:absolute; bottom:14px; left:50%; transform:translateX(-50%);
+      z-index:4;
+      font-family:'Cinzel',serif; font-size:0.6rem;
+      color:var(--sloth-gray); background:rgba(10,12,18,0.7);
+      border:1px solid rgba(136,153,170,0.4); border-radius:3px;
+      padding:5px 14px; cursor:pointer; letter-spacing:0.15em;
+    }
+    .sloth-sleeping #slothWakeBtn { display:block; }
+
+    /* ── LUST THEME ── */
+    .lust .sin-header { background: linear-gradient(90deg,#2a0815,#1a040b); color:var(--lust-pink); }
+    .lust .sin-img-panel { background: linear-gradient(135deg,#1c0812 0%,#15040a 100%); }
+    .lust .sin-text-panel { color:#e8b4c4; position: relative; overflow: hidden; }
+    .lust .sin-quote { border-color:var(--lust-pink); color:var(--lust-pink); }
+    .lust .sin-entity-name { color:var(--lust-pink); }
+    .lust-stain {
+      position: absolute; border-radius: 50%;
+      background: radial-gradient(circle, rgba(212,80,121,0.4) 0%, transparent 70%);
+      pointer-events: none; transform: scale(0);
+      animation: stainFade 4s ease-out forwards;
+    }
+    @keyframes stainFade { 0% { transform: scale(0); opacity: 0.8; } 100% { transform: scale(3); opacity: 0; } }
+
+    /* ── WRATH THEME ── */
+    .wrath .sin-header { background: linear-gradient(90deg,#2b0a04,#1a0400); color:var(--wrath-red); }
+    .wrath .sin-img-panel { background: linear-gradient(135deg,#1c0602 0%,#120200 100%); }
+    .wrath .sin-text-panel { color:#e8b4ad; position: relative; overflow: hidden; }
+    .wrath .sin-quote { border-color:var(--wrath-red); color:var(--wrath-red); }
+    .wrath .sin-entity-name { color:var(--wrath-red); }
+    .wrath-burn {
+      position: absolute; border-radius: 50%;
+      background: radial-gradient(circle, #000 10%, #310 40%, transparent 80%);
+      pointer-events: none; animation: burnSpread 2s forwards; opacity: 0.7; mix-blend-mode: multiply;
+    }
+    .wrath-fire {
+      position: absolute; border-radius: 50%;
+      background: radial-gradient(circle, #f50 10%, #d9381e 40%, transparent 80%);
+      pointer-events: none; animation: fireBurst 0.6s ease-out forwards; mix-blend-mode: screen;
+    }
+    @keyframes burnSpread { 0% { transform: scale(0); } 100% { transform: scale(1); } }
+    @keyframes fireBurst { 0% { transform: scale(0); opacity: 1; } 100% { transform: scale(2); opacity: 0; } }
+
+    /* ── ENVY THEME ── */
+    .envy .sin-header { background: linear-gradient(90deg,#0d1a08,#071004); color:var(--envy-green); }
+    .envy .sin-img-panel { background: linear-gradient(135deg,#0a1506 0%,#050a03 100%); }
+    .envy .sin-text-panel { color:#b4c8a8; position: relative; overflow: hidden; cursor: crosshair; }
+    .envy .sin-quote { border-color:var(--envy-green); color:var(--envy-green); }
+    .envy .sin-entity-name { color:var(--envy-green); }
+    .envy-text-wrap { transition: transform 0.3s, filter 0.3s; }
+    .envy-evade { transform: translateX(-10px) skewX(2deg); filter: blur(1px); color: #7a9c5a; }
+    .envy-scratch {
+      position: absolute; width: 40px; height: 100px;
+      background: repeating-linear-gradient(90deg, transparent, transparent 8px, #000 8px, #000 10px);
+      transform: rotate(20deg); pointer-events: none;
+      animation: scratchMark 0.2s ease-out forwards; opacity: 0.8;
+    }
+    @keyframes scratchMark {
+      0% { clip-path: polygon(0 0, 100% 0, 100% 0, 0 0); }
+      100% { clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%); }
+    }
+
+    /* ── GLUTTONY THEME ── */
+    .gluttony { transition: transform 0.3s; transform-origin: center; }
+    .gluttony .sin-header { background: linear-gradient(90deg,#24180d,#140d06); color:var(--glut-brown); }
+    .gluttony .sin-img-panel { background: linear-gradient(135deg,#1a1008 0%,#0f0904 100%); }
+    .gluttony .sin-text-panel { color:#d4bfa8; position: relative; }
+    .gluttony .sin-quote { border-color:var(--glut-brown); color:var(--glut-brown); }
+    .gluttony .sin-entity-name { color:var(--glut-brown); }
+    .glut-grease {
+      position: absolute; top:0; left:0; right:0; bottom:0;
+      box-shadow: inset 0 0 0 rgba(40,20,0,0.8);
+      pointer-events: none; transition: box-shadow 0.3s; mix-blend-mode: multiply;
+    }
+
+    /* ── GREED THEME ── */
+    .greed .sin-header { background: linear-gradient(90deg,#0a1410,#050a08); color:var(--greed-green); }
+    .greed .sin-img-panel { background: linear-gradient(135deg,#08100c 0%,#040806 100%); }
+    .greed .sin-text-panel { color:#9ab5a8; position: relative; overflow: hidden; user-select: none; }
+    .greed .sin-quote { border-color:var(--greed-green); color:var(--greed-green); }
+    .greed .sin-entity-name { color:var(--greed-green); }
+    .greed-coin {
+      position: absolute; border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #ffdf73, #d4a017 60%, #8a6508);
+      box-shadow: 0 2px 4px rgba(0,0,0,0.5), inset 0 0 2px #fff; pointer-events: none;
+    }
+
+    /* ── BLANK PAGES ── */
+    .sin-page.blank .sin-header { background:#0e0c08; color:#333; }
+    .sin-page.blank .sin-body {
+      background:#0c0a06; min-height:340px;
+      display:flex; align-items:center; justify-content:center;
+    }
+    .blank-text {
+      font-family:'Cinzel',serif; font-size:0.7rem;
+      color:#2a2520; letter-spacing:0.3em;
+    }
+
+    /* ── BACK BUTTON ── */
+    .back-btn {
+      position:fixed; top:20px; left:20px; z-index:100;
+      font-family:'Cinzel',serif; font-size:0.6rem;
+      color:rgba(200,160,0,0.5); background:rgba(10,8,4,0.8);
+      border:1px solid rgba(200,160,0,0.2); border-radius:3px;
+      padding:7px 16px; cursor:pointer; letter-spacing:0.2em;
+      transition:all 0.2s;
+      text-decoration:none; display:inline-block;
+    }
+    .back-btn:hover { color:var(--gold); border-color:var(--gold-dim); }
+  </style>
+</head>
+<body>
+
+<!-- Book throw intro -->
+<div id="bookThrowScreen"><div class="throw-book-icon">📖</div></div>
+
+<!-- Ambient background -->
+<div id="ambientBg"></div>
+
+<!-- Back button -->
+<a class="back-btn" href="index.html">← RETURN TO TERMINAL</a>
+
+<div class="grimoire-wrap">
+  <div class="nav-zone nav-left" onclick="prevPage()">‹</div>
+  <div class="nav-zone nav-right" onclick="nextPage()">›</div>
+
+  <!-- COVER -->
+  <div class="grimoire-cover book-page active-page" id="page-cover">
+    <div class="cover-ornament">✦ ✧ ✦</div>
+    <h1 class="cover-title">The Grimoire<br>of Sins</h1>
+    <p class="cover-sub">CODEX PECCATORUM · HADAL DIVISION · RESTRICTED</p>
+    <div class="cover-divider"></div>
+    <span class="cover-seal">⛧</span>
+    <p class="cover-note">"Know what lives within you."</p>
+  </div>
+
+  <!-- TABLE OF CONTENTS -->
+  <div class="toc-section book-page" id="page-toc">
+    <p class="toc-heading">— CONTENTS —</p>
+    <ul class="toc-list">
+      <li class="toc-item" onclick="scrollTo('sinPride')">
+        <span class="toc-num">III.</span>
+        <span class="toc-name">Pride</span>
+        <span class="toc-dots"></span>
+        <span class="toc-tag pride">DOZER</span>
+      </li>
+      <li class="toc-item" onclick="scrollTo('sinSloth')">
+        <span class="toc-num">VII.</span>
+        <span class="toc-name">Sloth</span>
+        <span class="toc-dots"></span>
+        <span class="toc-tag sloth">LITANY</span>
+      </li>
+      <li class="toc-item" onclick="scrollTo('sinLust')">
+        <span class="toc-num">I.</span>
+        <span class="toc-name">Lust</span>
+        <span class="toc-dots"></span>
+        <span class="toc-tag lust">UNKNOWN</span>
+      </li>
+      <li class="toc-item" onclick="scrollTo('sinWrath')">
+        <span class="toc-num">II.</span>
+        <span class="toc-name">Wrath</span>
+        <span class="toc-dots"></span>
+        <span class="toc-tag wrath">UNKNOWN</span>
+      </li>
+      <li class="toc-item" onclick="scrollTo('sinEnvy')">
+        <span class="toc-num">IV.</span>
+        <span class="toc-name">Envy</span>
+        <span class="toc-dots"></span>
+        <span class="toc-tag envy">UNKNOWN</span>
+      </li>
+      <li class="toc-item" onclick="scrollTo('sinGluttony')">
+        <span class="toc-num">V.</span>
+        <span class="toc-name">Gluttony</span>
+        <span class="toc-dots"></span>
+        <span class="toc-tag gluttony">UNKNOWN</span>
+      </li>
+      <li class="toc-item" onclick="scrollTo('sinGreed')">
+        <span class="toc-num">VI.</span>
+        <span class="toc-name">Greed</span>
+        <span class="toc-dots"></span>
+        <span class="toc-tag greed">UNKNOWN</span>
+      </li>
+    </ul>
+  </div>
+
+  <!-- ══ SIN III: PRIDE ══ -->
+  <div class="sin-page pride book-page" id="sinPride">
+    <div class="sin-header">
+      <span class="sin-roman">III.</span>
+      <span class="sin-title-text">Pride</span>
+      <span class="sin-keyword">SUPERBIA · DOZER</span>
+    </div>
+    <div class="sin-body">
+      <!-- Left: image -->
+      <div class="sin-img-panel">
+        <canvas id="prideCanvas"></canvas>
+        <img src="DozerSprite.webp" alt="Dozer" class="sin-entity-img" id="dozerImg"/>
+        <span class="sin-entity-name">DOZER</span>
+      </div>
+      <!-- Right: text -->
+      <div class="sin-text-panel">
+        <p class="sin-quote">
+          "Let another praise you, and not your own mouth;<br>
+          a stranger, and not your own lips."
+        </p>
+        <div class="sin-divider"></div>
+        <p class="sin-body-text">
+          Do nothing from selfish ambition or conceit,
+          but in humility count others more significant
+          than yourselves.
+        </p>
+        <p class="sin-body-text">
+          Don't prize yourself as king.
+          God opposes the proud
+          but gives grace to the humble.
+        </p>
+        <div class="sin-divider"></div>
+        <p class="sin-scripture">Proverbs 27:2 · Philippians 2:3</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ SIN VII: SLOTH ══ -->
+  <div class="sin-page sloth book-page" id="sinSloth">
+    <div class="sin-header">
+      <span class="sin-roman">VII.</span>
+      <span class="sin-title-text">Sloth</span>
+      <span class="sin-keyword">ACEDIA · LITANY</span>
+    </div>
+    <div class="sin-body">
+      <!-- Left: image -->
+      <div class="sin-img-panel" id="slothImgPanel">
+        <div id="slothBlur"></div>
+        <button id="slothWakeBtn" onclick="wakeSloth()">WAKE UP</button>
+        <img src="Litany.png" alt="Litany" class="sin-entity-img"/>
+        <span class="sin-entity-name">LITANY</span>
+      </div>
+      <!-- Right: text -->
+      <div class="sin-text-panel">
+        <p class="sin-quote">
+          "Eyes stare down upon you, and with no good thought,
+          crush you down to their bidding."
+        </p>
+        <div class="sin-divider"></div>
+        <p class="sin-body-text">
+          Every eye opened is a mere attempt to force you off path,
+          holding only sins behind their lid.
+          Keep your eyes open for the real good —
+          do not be deceived or forced to what you yourself know is wrong.
+        </p>
+        <p class="sin-body-text">
+          Listeners of fools make themselves fools,
+          but companions of the wise make themselves wise.
+          Don't obey those whose value is pleasure and material,
+          but obey those whose path for you is fruitful.
+        </p>
+        <div class="sin-divider"></div>
+        <p class="sin-scripture">1 Corinthians 15:33</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ SIN I: LUST ══ -->
+  <div class="sin-page lust book-page" id="sinLust">
+    <div class="sin-header">
+      <span class="sin-roman">I.</span>
+      <span class="sin-title-text">Lust</span>
+      <span class="sin-keyword">LUXURIA · UNKNOWN</span>
+    </div>
+    <div class="sin-body">
+      <div class="sin-img-panel">
+        <span class="sin-entity-name" style="margin-top:0; font-size:1.5rem">?</span>
+        <span class="sin-entity-name">UNKNOWN ENTITY</span>
+      </div>
+      <div class="sin-text-panel" id="lustPanel">
+        <p class="sin-quote">"A fleeting warmth that leaves a permanent stain upon the soul."</p>
+        <div class="sin-divider"></div>
+        <p class="sin-body-text">Do not let desire cloud the judgment of what is eternal. The stain of obsession spreads until nothing else remains visible.</p>
+        <div class="sin-divider"></div>
+        <p class="sin-scripture">Proverbs 6:25</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ SIN II: WRATH ══ -->
+  <div class="sin-page wrath book-page" id="sinWrath">
+    <div class="sin-header">
+      <span class="sin-roman">II.</span>
+      <span class="sin-title-text">Wrath</span>
+      <span class="sin-keyword">IRA · UNKNOWN</span>
+    </div>
+    <div class="sin-body">
+      <div class="sin-img-panel">
+        <span class="sin-entity-name" style="margin-top:0; font-size:1.5rem">?</span>
+        <span class="sin-entity-name">UNKNOWN ENTITY</span>
+      </div>
+      <div class="sin-text-panel" id="wrathPanel">
+        <p class="sin-quote">"A fire kindled in anger burns the one who holds it."</p>
+        <div class="sin-divider"></div>
+        <p class="sin-body-text">Restrain your fury, for in its wake it leaves only ashes and the bitter taste of regret.</p>
+        <div class="sin-divider"></div>
+        <p class="sin-scripture">James 1:20</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ SIN IV: ENVY ══ -->
+  <div class="sin-page envy book-page" id="sinEnvy">
+    <div class="sin-header">
+      <span class="sin-roman">IV.</span>
+      <span class="sin-title-text">Envy</span>
+      <span class="sin-keyword">INVIDIA · UNKNOWN</span>
+    </div>
+    <div class="sin-body">
+      <div class="sin-img-panel">
+        <span class="sin-entity-name" style="margin-top:0; font-size:1.5rem">?</span>
+        <span class="sin-entity-name">UNKNOWN ENTITY</span>
+      </div>
+      <div class="sin-text-panel" id="envyPanel">
+        <p class="sin-quote">"A restless eye that cannot bear the sight of another's peace."</p>
+        <div class="sin-divider"></div>
+        <div class="envy-text-wrap" id="envyText">
+          <p class="sin-body-text">Do not gaze upon what is not yours, lest the rot of jealousy consume your own foundation.</p>
+        </div>
+        <div class="sin-divider"></div>
+        <p class="sin-scripture">Proverbs 14:30</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ SIN V: GLUTTONY ══ -->
+  <div class="sin-page gluttony book-page" id="sinGluttony">
+    <div class="sin-header">
+      <span class="sin-roman">V.</span>
+      <span class="sin-title-text">Gluttony</span>
+      <span class="sin-keyword">GULA · UNKNOWN</span>
+    </div>
+    <div class="sin-body">
+      <div class="sin-img-panel">
+        <div class="glut-grease" id="glutGrease"></div>
+        <span class="sin-entity-name" style="margin-top:0; font-size:1.5rem">?</span>
+        <span class="sin-entity-name">UNKNOWN ENTITY</span>
+      </div>
+      <div class="sin-text-panel">
+        <p class="sin-quote">"An endless maw that swallows the world but remains forever empty."</p>
+        <div class="sin-divider"></div>
+        <p class="sin-body-text">Seek not to fill the void with excess, for the hunger grows with every indulgence.</p>
+        <div class="sin-divider"></div>
+        <p class="sin-scripture">Proverbs 23:20</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ SIN VI: GREED ══ -->
+  <div class="sin-page greed book-page" id="sinGreed">
+    <div class="sin-header">
+      <span class="sin-roman">VI.</span>
+      <span class="sin-title-text">Greed</span>
+      <span class="sin-keyword">AVARITIA · UNKNOWN</span>
+    </div>
+    <div class="sin-body">
+      <div class="sin-img-panel">
+        <span class="sin-entity-name" style="margin-top:0; font-size:1.5rem">?</span>
+        <span class="sin-entity-name">UNKNOWN ENTITY</span>
+      </div>
+      <div class="sin-text-panel" id="greedPanel">
+        <p class="sin-quote">"Weight that crushes the soul disguised as wealth."</p>
+        <div class="sin-divider"></div>
+        <p class="sin-body-text">Do not hoard what you cannot carry beyond this life. The gold you covet will be the anchor that drags you down.</p>
+        <div class="sin-divider"></div>
+        <p class="sin-scripture">Luke 12:15</p>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /grimoire-wrap -->
+
+<script>
+'use strict';
+
+/* ── PAGINATION SYSTEM ── */
+const pages = [
+  { id: 'page-cover', bg: 'radial-gradient(ellipse at 50% 30%, #2a1f0a 0%, #0a0806 70%)' },
+  { id: 'page-toc',   bg: 'radial-gradient(ellipse at 50% 30%, #1a1408 0%, #0a0806 70%)' },
+  { id: 'sinPride',   bg: 'radial-gradient(ellipse at 50% 30%, #2a1e06 0%, #0a0806 70%)' },
+  { id: 'sinSloth',   bg: 'radial-gradient(ellipse at 50% 30%, #0a0e18 0%, #060810 70%)' },
+  { id: 'sinLust',    bg: 'radial-gradient(ellipse at 50% 30%, #2a0815 0%, #0a0806 70%)' },
+  { id: 'sinWrath',   bg: 'radial-gradient(ellipse at 50% 30%, #2b0a04 0%, #0a0806 70%)' },
+  { id: 'sinEnvy',    bg: 'radial-gradient(ellipse at 50% 30%, #0d1a08 0%, #0a0806 70%)' },
+  { id: 'sinGluttony',bg: 'radial-gradient(ellipse at 50% 30%, #24180d 0%, #0a0806 70%)' },
+  { id: 'sinGreed',   bg: 'radial-gradient(ellipse at 50% 30%, #0a1410 0%, #0a0806 70%)' }
+];
+
+let currentPageIndex = 0;
+const ambientBg = document.getElementById('ambientBg');
+
+function updatePage() {
+  document.querySelectorAll('.book-page').forEach(el => {
+    el.classList.remove('active-page', 'hidden-prev', 'hidden-next');
+  });
+  
+  pages.forEach((page, index) => {
+    const el = document.getElementById(page.id);
+    if (!el) return;
+    
+    if (index === currentPageIndex) {
+      el.classList.add('active-page');
+    } else if (index < currentPageIndex) {
+      el.classList.add('hidden-prev');
+    } else {
+      el.classList.add('hidden-next');
+    }
+  });
+
+  if (ambientBg) ambientBg.style.background = pages[currentPageIndex].bg;
+}
+
+function nextPage() {
+  if (currentPageIndex < pages.length - 1) {
+    currentPageIndex++;
+    updatePage();
+  }
+}
+
+function prevPage() {
+  if (currentPageIndex > 0) {
+    currentPageIndex--;
+    updatePage();
+  }
+}
+
+function scrollTo(id) {
+  const index = pages.findIndex(p => p.id === id);
+  if (index !== -1) {
+    currentPageIndex = index;
+    updatePage();
+  }
+}
+
+// Initial set
+updatePage();
+
+/* ── PRIDE: GOLD DUST CANVAS ── */
+(function() {
+  const canvas = document.getElementById('prideCanvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const panel = canvas.parentElement;
+
+  function resize() {
+    canvas.width  = panel.offsetWidth;
+    canvas.height = panel.offsetHeight;
+  }
+  resize();
+  new ResizeObserver(resize).observe(panel);
+
+  const particles = Array.from({length: 40}, () => ({
+    x: Math.random(), y: Math.random(),
+    size: Math.random() * 2.5 + 0.5,
+    speed: Math.random() * 0.0003 + 0.0001,
+    alpha: Math.random() * 0.6 + 0.1,
+    drift: (Math.random() - 0.5) * 0.0002,
+  }));
+
+  function draw() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    particles.forEach(p => {
+      p.y -= p.speed;
+      p.x += p.drift;
+      if (p.y < 0) { p.y = 1; p.x = Math.random(); }
+      ctx.beginPath();
+      ctx.arc(p.x * canvas.width, p.y * canvas.height, p.size, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(212,160,23,${p.alpha})`;
+      ctx.fill();
+    });
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+/* ── SLOTH: BLUR ON INACTIVITY ── */
+let slothTimer = null;
+let slothAsleep = false;
+const slothPanel = document.getElementById('sinSloth');
+
+function resetSlothTimer() {
+  clearTimeout(slothTimer);
+  if (slothAsleep) return;
+  slothTimer = setTimeout(() => {
+    slothPanel.classList.add('sloth-sleeping');
+    slothAsleep = true;
+  }, 6000);
+}
+
+function wakeSloth() {
+  slothPanel.classList.remove('sloth-sleeping');
+  slothAsleep = false;
+  resetSlothTimer();
+}
+
+document.addEventListener('mousemove', resetSlothTimer);
+document.addEventListener('keydown', resetSlothTimer);
+resetSlothTimer();
+
+/* ── LUST: STAINS ON INTERACTION ── */
+const lustPanel = document.getElementById('lustPanel');
+if (lustPanel) {
+  lustPanel.addEventListener('mousemove', (e) => {
+    if (Math.random() > 0.1) return; // limit spawn rate
+    const rect = lustPanel.getBoundingClientRect();
+    const stain = document.createElement('div');
+    stain.className = 'lust-stain';
+    const size = Math.random() * 40 + 20;
+    stain.style.width = size + 'px';
+    stain.style.height = size + 'px';
+    stain.style.left = (e.clientX - rect.left - size/2) + 'px';
+    stain.style.top = (e.clientY - rect.top - size/2) + 'px';
+    lustPanel.appendChild(stain);
+    setTimeout(() => stain.remove(), 4000);
+  });
+}
+
+/* ── WRATH: IGNITE ON CLICK ── */
+const wrathPanel = document.getElementById('wrathPanel');
+if (wrathPanel) {
+  wrathPanel.addEventListener('click', (e) => {
+    const rect = wrathPanel.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    
+    const burn = document.createElement('div');
+    burn.className = 'wrath-burn';
+    const bSize = Math.random() * 60 + 80;
+    burn.style.width = bSize + 'px'; burn.style.height = bSize + 'px';
+    burn.style.left = (x - bSize/2) + 'px'; burn.style.top = (y - bSize/2) + 'px';
+    wrathPanel.appendChild(burn);
+
+    const fire = document.createElement('div');
+    fire.className = 'wrath-fire';
+    const fSize = bSize * 0.8;
+    fire.style.width = fSize + 'px'; fire.style.height = fSize + 'px';
+    fire.style.left = (x - fSize/2) + 'px'; fire.style.top = (y - fSize/2) + 'px';
+    wrathPanel.appendChild(fire);
+
+    setTimeout(() => fire.remove(), 600);
+  });
+}
+
+/* ── ENVY: JEALOUS GAZE & SCRATCH ── */
+const envyText = document.getElementById('envyText');
+const envyPanel = document.getElementById('envyPanel');
+if (envyText && envyPanel) {
+  envyText.addEventListener('mouseenter', () => envyText.classList.add('envy-evade'));
+  envyText.addEventListener('mouseleave', () => envyText.classList.remove('envy-evade'));
+  envyPanel.addEventListener('click', (e) => {
+    const rect = envyPanel.getBoundingClientRect();
+    const scratch = document.createElement('div');
+    scratch.className = 'envy-scratch';
+    scratch.style.left = (e.clientX - rect.left - 20) + 'px';
+    scratch.style.top = (e.clientY - rect.top - 50) + 'px';
+    envyPanel.appendChild(scratch);
+    setTimeout(() => scratch.remove(), 200);
+  });
+}
+
+/* ── GLUTTONY: EXPAND & GREASE ── */
+const glutPage = document.getElementById('sinGluttony');
+const glutGrease = document.getElementById('glutGrease');
+let glutScale = 1;
+let glutShadow = 0;
+if (glutPage) {
+  glutPage.addEventListener('click', () => {
+    if (glutScale < 1.15) glutScale += 0.02;
+    glutShadow = Math.min(glutShadow + 15, 100);
+    glutPage.style.transform = `scale(${glutScale})`;
+    if (glutGrease) glutGrease.style.boxShadow = `inset 0 0 ${glutShadow}px rgba(40,20,0,0.9)`;
+  });
+}
+
+/* ── GREED: FALLING COINS ── */
+const greedPanel = document.getElementById('greedPanel');
+let greedInterval = null;
+if (greedPanel) {
+  const dropCoin = (x, y) => {
+    const coin = document.createElement('div');
+    coin.className = 'greed-coin';
+    const size = Math.random() * 10 + 5;
+    coin.style.width = size + 'px'; coin.style.height = size + 'px';
+    coin.style.left = x + (Math.random()*40-20) + 'px';
+    coin.style.top = y + (Math.random()*40-20) + 'px';
+    greedPanel.appendChild(coin);
+  };
+  greedPanel.addEventListener('mousedown', (e) => {
+    const rect = greedPanel.getBoundingClientRect();
+    greedInterval = setInterval(() => {
+      dropCoin(e.clientX - rect.left, e.clientY - rect.top);
+    }, 50);
+  });
+  window.addEventListener('mouseup', () => {
+    clearInterval(greedInterval);
+  });
+}
+
+/* ── HIDE THROW SCREEN AFTER ANIMATION ── */
+setTimeout(() => {
+  const s = document.getElementById('bookThrowScreen');
+  if (s) s.style.display = 'none';
+}, 2500);
+</script>
+</body>
+</html>

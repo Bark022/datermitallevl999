@@ -1,0 +1,97 @@
+📂 Project: The Classified Terminal (Xenotech Monitor)
+
+เอกสารฉบับนี้สรุปแนวทางการพัฒนาแอปพลิเคชันจัดการเอกสารลับ โดยผสมผสานโครงสร้างแบบอุปกรณ์ฮาร์ดแวร์จริง (Physical Interface) เข้ากับระบบปฏิบัติการลึกลับที่ดูไฮเทคและไม่ใช่ของโลก
+
+🛠️ Tech Stack & Frameworks (Expanded)
+
+เพื่อให้ได้ประสิทธิภาพสูงสุดและเอฟเฟกต์ที่สมจริงตามคอนเซปต์ เราจะใช้เครื่องมือดังต่อไปนี้:
+
+1. Frontend Framework: React (Next.js 14+)
+
+เหตุผล: ใช้ระบบ App Router สำหรับจัดการสถานะของหน้าจอ (Layouts) ทำให้ส่วนที่เป็น "กรอบนอก" (Outer Frame) ไม่ถูกโหลดใหม่เมื่อเปลี่ยนหน้าเอกสาร และรองรับ Server Components เพื่อความรวดเร็วในการดึงข้อมูลลับ
+
+2. Styling & Visual Effects: Tailwind CSS + PostCSS
+
+เหตุผล: ใช้ทำ Utility-first design และสร้าง Custom Keyframes สำหรับเอฟเฟกต์ Screen Flicker หรือ Scanline โดยเฉพาะ รวมถึงการทำ Glassmorphism ให้กับหน้าจอภายใน
+
+3. Animation Engine: Framer Motion
+
+เหตุผล: หัวใจสำคัญ ใช้จัดการ Motion Orchestration สำหรับเอฟเฟกต์ "จอดับ" (Power Cycle) และการ "สไลด์" (Sliding elements) รวมถึงการทำ Layout Transitions ที่ไหลลื่น
+
+4. Sound & Audio Management: Howler.js
+
+เหตุผล: แอปนี้ต้องการมิติของเสียง (UI Sounds) เช่น เสียง Buzz ของจอดับ, เสียง Click ของปุ่ม Analog และเสียง Whirring ของมอเตอร์สไลด์ Howler.js ช่วยให้เราจัดการ Sprite เสียงและการเล่นเสียงซ้อนกันได้แม่นยำ
+
+5. State Management: Zustand
+
+เหตุผล: เป็น Library ขนาดเล็กที่จัดการ State ได้ง่าย (Lightweight) เหมาะสำหรับใช้ควบคุมสถานะของเครื่อง เช่น isPowerOn, currentAccessLevel, หรือ isScanning ซึ่งมีผลกับ UI ทั้งระบบ
+
+6. Special Visual Effects: Three.js (Optional)
+
+เหตุผล: หากต้องการสร้างกรอบนอก (Outer Frame) หรือวัตถุลึกลับ (Xenotech Artifacts) เป็นแบบ 3D ที่ตอบสนองต่อเมาส์ การใช้ Three.js จะช่วยให้ความไฮเทคดู "หลุดโลก" มากยิ่งขึ้น
+
+7. Icons & Typography: Lucide React + Google Fonts (Mono variants)
+
+เหตุผล: ใช้ฟอนต์ตระกูล Monospace เช่น JetBrains Mono หรือ Share Tech Mono เพื่อให้อารมณ์ Terminal คอมพิวเตอร์ยุคเก่า
+
+8. Backend & Database: Firebase (Firestore) หรือ PostgreSQL
+
+เหตุผล: ใช้เก็บข้อมูลเอกสารลับ ระดับความปลอดภัย (Clearance) และประวัติการเข้าถึงข้อมูล
+
+🏗️ Hardware-Inspired Structure (การออกแบบโครงสร้าง)
+
+เราจะแบ่ง UI ออกเป็น 2 ชั้นหลัก ตามแรงบันดาลใจจากภาพอุปกรณ์ Analog:
+
+1. Outer Frame: "The Machine Shell" (กรอบนอก)
+
+กรอบนอกจะทำหน้าที่เหมือนตัวเครื่องมอนิเตอร์หรืออุปกรณ์วิเคราะห์สัญญาณโบราณ:
+
+Physical Texture: ใช้ CSS ทำพื้นผิวแบบโลหะด้านหรือพลาสติกเก่าที่มีรอยถลอก (Grime/Scratches)
+
+Control Elements: มีปุ่มกดแบบ Analog, ไฟสถานะ LED (ที่กระพริบตามจังหวะประหลาด), และหน้าจอแสดงผลขนาดเล็ก (Secondary Displays) ที่บอกค่า Radiation หรือ Signal Strength
+
+Bezel & Shadow: สร้างขอบจอที่มีความหนาและมีเงาตกทอด (Inner Shadows) เพื่อให้หน้าจอดูลึกลงไปในตัวเครื่อง
+
+2. Inner Display: "The Xenotech OS" (กรอบใน/หน้าจอหลัก)
+
+ส่วนที่เป็นหน้าจอหลักจะแสดงผล UI ที่ดูล้ำสมัยแต่ขัดแย้งกับตัวเครื่อง:
+
+Retro-High-Tech: ใช้เส้นสายที่คมชัด (Sharp Edges) ตัดกับเอฟเฟกต์หน้าจอ CRT (Curvature & Scanlines)
+
+Floating Elements: ส่วนประกอบในหน้าจอจะไม่ได้อยู่นิ่ง แต่จะมีการขยับเขยื้อนเล็กน้อย (Drifting) เหมือนลอยอยู่ในของเหลว
+
+Blue Cobalt Palette: เน้นสีฟ้าเข้มและฟ้าไฟฟ้า (Electric Cyan) เพื่อสร้างบรรยากาศลึกลับ
+
+📽️ Visual Mechanics (กลไกการแสดงผล)
+
+1. The Power-Cycle Transition (การเปลี่ยนหน้าแบบจอดับ)
+
+เมื่อมีการเลือกเอกสารจากตาราง (Grid):
+
+The Blackout: หน้าจอหลักจะดับวูบลง (Fade to Black) พร้อมกับมีเส้นสีขาวขีดกลางจอ (Horizontal Collapse) เหมือนทีวีรุ่นเก่าที่ปิดตัว
+
+The Slide-In: หลังจากจอดับ เอกสารใหม่จะถูก "สไลด์" เข้ามาในขณะที่หน้าจยังมืดอยู่ แล้วหน้าจอจะกระพริบติดขึ้นมาใหม่ (Flicker On)
+
+Audio Sync: ควรมีเสียง Snap ของไฟฟ้า และเสียง Whirring ของมอเตอร์ที่กำลังเลื่อนแผ่นข้อมูล
+
+2. The Sliding Document (หน้าเอกสารสไลด์)
+
+Physical Feedback: เอกสารจะไม่แสดงผลแบบ Digital ทั่วไป แต่จะดูเหมือน "แผ่นฟิล์ม" หรือ "แผ่นใส" ที่ถูกเลื่อนเข้ามาวางบนเครื่องฉาย
+
+Glitch & Distortion: ขณะที่เอกสารเลื่อนเข้ามา ขอบของเอกสารจะมีความเบลอหรือสีเหลื่อม (Chromatic Aberration) เล็กน้อย
+
+👽 Content & Mystery Elements
+
+Hadal Division Theme: อ้างอิงถึงหน่วยงานลึกลับที่สำรวจมหาสมุทรลึกหรือมิติคู่ขนาน
+
+Unknown Metadata: ข้อมูลสถิติที่อ่านไม่ออก (Alien Script) ค่อยๆ วิ่งอยู่ที่ขอบจอ
+
+Interactive Redaction: แถบเซ็นเซอร์สีดำที่สั่นไหว เมื่อเอาเมาส์ไปวางจะเห็น "เงา" ของข้อความที่ซ่อนอยู่
+
+🧪 Roadmap ต่อไป
+
+UI Prototyping: ออกแบบโครงสร้างกรอบนอกด้วย CSS Grid/Flexbox
+
+Transition Engine: พัฒนาฟังก์ชัน handlePageChange ที่รวมเอาเอฟเฟกต์จอดับเข้ากับ Framer Motion
+
+Data Integration: เชื่อมต่อฐานข้อมูลเพื่อดึงเนื้อหาเอกสารลับ
